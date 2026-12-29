@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "A single daily income or expense entry owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the owning Firebase user."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["INCOME", "EXPENSE"],
+          "description": "Whether this entry adds to earnings or records an expense."
+        },
+        "amountCents": {
+          "type": "integer",
+          "description": "Positive monetary amount in minor currency units (cents)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label such as Salary, Freelance, Food, Transport, or Bills."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short memo describing the transaction."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar day key formatted as YYYY-MM-DD."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "type", "amountCents", "category", "note", "dateKey", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user display currency and daily earning/spending targets.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the owning Firebase user."
+        },
+        "currencyCode": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "INR", "JPY", "CAD", "AUD"],
+          "description": "ISO currency code used for formatting ledger amounts."
+        },
+        "dailyBudgetCents": {
+          "type": "integer",
+          "description": "Daily expense limit in minor currency units (0 means disabled)."
+        },
+        "dailyEarnGoalCents": {
+          "type": "integer",
+          "description": "Daily earnings goal in minor currency units (0 means disabled)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "currencyCode", "dailyBudgetCents", "dailyEarnGoalCents", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user currency and daily target preferences."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "All income and expense entries belonging to the user."
+    }
+  }
+}
